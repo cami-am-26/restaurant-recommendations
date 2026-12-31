@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Restaurant recommendations</title>
+<meta name="claude:search" content="Clickable mockup of a personal food review app. A photo feed shows restaurants rated from 0 to 7 with a one-line note and up to two photos joined in one frame, beside a world map of rated places. A home page sums up restaurants, cities, countries and ratings. The owner posts a quick review; visitors search by restaurant, city or dish. Also: food diary, restaurant map, photo reviews.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="vendor/leaflet-1.9.4.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2dfc0,#23130c);--card:light-dark(#fffaf0,#371f14);--up:light-dark(#f8ead2,#4a2c1e);--ink:light-dark(#3d2115,#fff3df);--mut:light-dark(#755442,#d9b898);--line:light-dark(#ead6b8,#5d3a29);
+--hot:light-dark(#ff7a1a,#ff8a33);--onhot:#3d2115;--hotink:light-dark(#b04408,#ff9d52);--choc:light-dark(#3d2115,#4a2c1e);--sea:light-dark(#e6cb9e,#1a0d07);--land:light-dark(#fffaf0,#55341f);--edge:light-dark(#cfac78,#1a0d07)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+button,input,textarea{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;min-height:44px;text-align:start}
+:focus-visible{outline:3px solid var(--hotink);outline-offset:2px}
+h1,h2,h3{font-family:Gabarito,Figtree,sans-serif;line-height:1.1;margin:0;text-wrap:balance}h1{font-size:34px}h2{font-size:23px}h3{font-size:18px}
+p{margin:0}.mut{color:var(--mut);font-size:15px}
+main{flex:1;display:grid;min-height:0}
+#feed{overflow:auto;padding:max(14px,env(safe-area-inset-top)) 16px 28px;grid-area:1/1}#feed>*{max-width:480px;margin-inline:auto}
+#side{grid-area:1/1;position:relative;visibility:hidden}.map #side{visibility:visible}.map #feed{visibility:hidden}
+#map{position:absolute;inset:0;background:var(--sea);z-index:0;font:inherit}
+nav{flex:none;display:grid;grid-template-columns:repeat(3,1fr) auto;gap:4px;align-items:center;background:var(--card);padding:6px 16px calc(6px + env(safe-area-inset-bottom))}
+nav button{display:grid;justify-items:center;align-content:center;font-size:14px;font-weight:600;color:var(--mut);padding:4px 0}nav [aria-current=page]{color:var(--hotink)}
+#add{background:var(--hot);color:var(--onhot);border-radius:99px;padding:0 24px;min-height:50px;font-weight:700;font-size:17px;display:block}
+#add[hidden]{display:block;visibility:hidden}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px}
+.search{display:flex;align-items:center;background:var(--card);border-radius:99px;padding:0 4px 0 16px;margin-top:14px}.search:focus-within{outline:3px solid var(--hotink)}
+.search input{flex:1;border:0;background:none;height:48px;outline:0;padding-left:10px}
+.x{width:44px;text-align:center;font-size:22px;color:var(--mut)}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:12px auto 16px;padding:3px}.chips button{flex:none;padding:0 16px;border-radius:99px;background:var(--card);font-weight:600}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.post{background:var(--card);border-radius:22px;overflow:hidden;margin-bottom:18px;display:block;width:100%}
+.duo{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:min(340px,84vw);background:var(--up)}.duo>*{width:100%;height:100%;object-fit:cover;display:block}
+.txt{padding:14px 18px 18px;display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:start}.txt p{grid-column:1/-1}
+.rate{font:700 38px/.9 Gabarito,Figtree,sans-serif;color:var(--hotink);white-space:nowrap}.rate small{font-size:19px;color:var(--mut)}
+.bar{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0}.bar i{height:7px;border-radius:9px;background:var(--line)}.bar .on{background:var(--hot)}
+.row{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;width:100%;padding:8px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row .duo{height:64px;border-radius:12px;overflow:hidden}.row .rate{font-size:26px}.row .rate small{font-size:15px}
+.box{background:var(--card);border-radius:22px;padding:18px;margin-bottom:18px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;background:var(--up);font-weight:600;color:inherit;text-decoration:none}.btn.go{background:var(--hot);color:var(--onhot);font-weight:700;width:100%;justify-content:center;min-height:52px;font-size:17px}
+.back{font-weight:600;color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px auto}.stats b{display:block;font:700 40px/1 Gabarito,Figtree,sans-serif}.stats span{font-size:15px}
+.sum{background:var(--choc);color:#fffaf0;border-radius:22px;padding:18px;margin-bottom:18px}.sum>div>b{display:block;font:700 40px/1 Gabarito,Figtree,sans-serif}.sum small{font-size:20px}
+.dist{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end;margin:16px 0 8px}.dist div{display:grid;justify-items:center;font-size:14px}.dist i{width:100%;background:var(--hot);border-radius:5px 5px 0 0}.dist div b{font:700 15px Figtree,sans-serif;padding-top:4px}
+form label,legend{display:block;font-weight:600;margin:16px 0 6px;padding:0}fieldset{border:0;margin:16px 0 0;padding:0}legend{margin-top:0}
+form input:not([type=file]),form textarea{width:100%;background:var(--up);border:0;border-radius:12px;padding:10px 14px;min-height:48px}textarea{resize:vertical}
+.slots{position:relative;border-radius:18px;overflow:hidden}.slots .duo{height:250px}
+.slot{display:grid!important;place-content:center;justify-items:center;text-align:center;margin:0!important;cursor:pointer;font-weight:600;padding:10px!important}.slot+.slot,.pic+.slot{border-left:2px dashed var(--mut)}.slot:focus-within{outline:3px solid var(--hotink);outline-offset:-4px}
+.slot input{position:absolute;opacity:0;width:1px;height:1px}.pic{position:relative}.pic img{width:100%;height:100%;object-fit:cover;display:block}.pic button{position:absolute;top:8px;right:8px;width:44px;border-radius:50%;background:#3d2115cc;color:#fff;text-align:center;font-size:22px}
+.nums{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}.nums label{margin:0;position:relative}.nums input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.nums span{display:grid;place-items:center;height:50px;border-radius:12px;background:var(--up);font:700 20px Gabarito,Figtree,sans-serif}.nums .on span{background:var(--hot);color:var(--onhot)}.nums input:focus-visible+span{outline:3px solid var(--ink)}
+.err{color:var(--hotink);font-weight:600;margin:12px 0}
+.note{font-size:14px;color:var(--mut);margin-top:6px}
+.pill{width:auto!important;height:auto!important}.pill b{position:absolute;transform:translate(-50%,-100%);margin-top:-8px;white-space:nowrap;background:var(--hot);color:var(--onhot);border-radius:99px;padding:5px 12px;font:700 15px Figtree,sans-serif;box-shadow:0 2px 8px #3d211540}
+.pill b::after{content:"";position:absolute;left:50%;top:100%;border:7px solid transparent;border-top-color:var(--hot);border-bottom:0;transform:translateX(-50%)}
+.pill:focus{outline:0}.pill:focus-visible b{outline:3px solid var(--ink)}.pill.on b{background:var(--ink);color:var(--bg)}.pill.on b::after{border-top-color:var(--ink)}
+.leaflet-bar{border:0!important}.leaflet-bar a{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important;width:44px!important;height:44px!important;line-height:44px!important}
+#sheet{position:absolute;z-index:2;left:10px;right:10px;bottom:10px;max-height:55%;overflow:auto;background:var(--card);border-radius:22px;padding:14px 18px;box-shadow:0 4px 24px #3d211540}#sheet[hidden]{display:none}
+#toast{position:fixed;z-index:9;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:99px;padding:4px 20px;display:flex;gap:16px;align-items:center;white-space:nowrap}#toast[hidden]{display:none}#toast button{font-weight:700;text-decoration:underline}
+@media(min-width:860px){main{grid-template-columns:500px 1fr}#feed,.map #feed{visibility:visible;grid-area:1/1}#side,.map #side{visibility:visible;grid-area:1/2}#sheet{display:none}nav{position:fixed;z-index:3;top:16px;right:16px;background:none;padding:0;display:flex;gap:8px}nav [data-tab]{background:var(--card);border-radius:99px;padding:0 20px;min-height:50px;align-content:center;font-size:16px}nav [data-tab=map]{display:none}#toast{bottom:24px}}
+</style>
+</head>
+<body>
+<main id="main"><section id="feed" aria-label="Reviews"><h1>Restaurant recommendations</h1><p>Loading…</p></section>
+<section id="side" aria-label="Map"><div id="map"></div><div id="sheet" hidden></div></section></main>
+<nav aria-label="Main"><button data-tab="home">Home</button><button data-tab="feed">Reviews</button><button data-tab="map">Map</button><button id="add" data-a="new">Post</button></nav>
+<div id="toast" role="status" hidden></div>
+<script src="vendor/leaflet-1.9.4.js"></script>
+<script src="vendor/topojson-client-3.js"></script>
+<script src="world.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const TRAVELS='https://claude.ai/artifact/GAaphHTyepeHocT5ZL1kB2';
+
+/* cities the mockup knows; the real app would find the exact restaurant */
+const CITIES=Object.fromEntries(`Amsterdam,Netherlands,52.37,4.9|Ann Arbor,United States,42.28,-83.74|Athens,Greece,37.98,23.73|Bangkok,Thailand,13.76,100.5|Barcelona,Spain,41.39,2.17|Berlin,Germany,52.52,13.4|Bogotá,Colombia,4.71,-74.07|Buenos Aires,Argentina,-34.6,-58.38|Cairo,Egypt,30.04,31.24|Cape Town,South Africa,-33.92,18.42|Cartagena,Colombia,10.39,-75.51|Chicago,United States,41.88,-87.63|Copenhagen,Denmark,55.68,12.57|Cusco,Peru,-13.53,-71.97|Dubai,United Arab Emirates,25.2,55.27|Hanoi,Vietnam,21.03,105.85|Istanbul,Turkey,41.01,28.98|Kyoto,Japan,35.01,135.77|Lima,Peru,-12.05,-77.04|Lisbon,Portugal,38.72,-9.14|London,United Kingdom,51.51,-.13|Los Angeles,United States,34.05,-118.24|Madrid,Spain,40.42,-3.7|Marrakesh,Morocco,31.63,-7.99|Medellín,Colombia,6.24,-75.58|Mexico City,Mexico,19.43,-99.13|Miami,United States,25.76,-80.19|New York,United States,40.71,-74.01|Paris,France,48.86,2.35|Porto,Portugal,41.15,-8.61|Rio de Janeiro,Brazil,-22.91,-43.17|Rome,Italy,41.9,12.5|San Francisco,United States,37.77,-122.42|Santiago,Chile,-33.45,-70.67|Seoul,South Korea,37.57,126.98|Singapore,Singapore,1.35,103.82|Sydney,Australia,-33.87,151.21|Tokyo,Japan,35.68,139.69|Valparaíso,Chile,-33.05,-71.61|Vienna,Austria,48.21,16.37`.split('|').map(r=>{const[c,k,a,o]=r.split(',');return[norm(c),{city:c,country:k,lat:+a,lng:+o}]}));
+
+/* ---------- drawings in place of photos: tables seen from above ---------- */
+const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,P=(d,f)=>`<path d="${d}" fill="${f}"/>`,R=(x,y,w,h,f,r=0,t='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${t&&`transform="${t}"`}/>`;
+const plate=(f='#fff')=>C(106,108,82,'#0002')+C(100,100,82,f)+C(100,100,62,'#0000000d'),ring=(n,r,s,f)=>Array.from({length:n},(_,i)=>C(100+r*Math.cos(i*6.283/n),100+r*Math.sin(i*6.283/n),s,f)).join('');
+const ART={
+steak:['#7fb0a0',()=>plate()+P('M58 88q14-34 54-28 40 8 34 40-8 28-46 26-52-4-42-38z','#6b2f22')+P('M66 88q14-24 44-20 30 6 26 28-8 20-36 18-42-4-34-26z','#9c4a34')+[0,1,2].map(i=>R(74+i*18,72,5,40,'#4f2018',2,'rotate(24 100 92)')).join('')+[0,1,2,3,4,5].map(i=>R(64+i*12,132,8,28,'#f2b63c',2,`rotate(${i*13-30} ${68+i*12} 146)`)).join('')+C(150,112,11,'#4e8a3d')+C(158,96,9,'#69a850')],
+limonada:['#f28f6b',()=>C(108,110,60,'#0002')+C(100,100,60,'#e9f5d0')+C(100,100,51,'#cfe38a')+R(74,72,30,30,'#ffffffb0',5,'rotate(14 89 87)')+R(102,104,28,28,'#ffffffa0',5,'rotate(-18 116 118)')+C(118,80,21,'#8fb93a')+C(118,80,17,'#e6f0a6')+[0,60,120].map(a=>R(101,79,34,2,'#8fb93a',0,`rotate(${a} 118 80)`)).join('')+R(56,30,9,96,'#d42a4c',4,'rotate(-32 60 78)')+P('M84 124q-20-4-16-20 18 2 16 20z','#3f7d3a')],
+breakfast:['#4d8fa6',()=>plate('#f6efe0')+C(78,80,24,'#fff')+C(78,80,11,'#ffb52e')+C(122,130,15,'#d9412f')+C(136,112,13,'#e5553f')+ring(8,48,7,'#4b3a5a')+R(98,62,46,32,'#fdfbf0',5,'rotate(12 120 78)')+R(66,116,42,22,'#d99a4e',10,'rotate(-16 86 126)')],
+tacos:['#e2574c',()=>plate('#cfe8e4')+[[72,72],[126,78],[96,130]].map(([x,y])=>C(x,y,30,'#f0c15a')+C(x,y,20,'#b5482c')+C(x-8,y-6,6,'#ffd84d')+C(x+8,y+3,5,'#fff')+C(x,y+9,5,'#5b9a45')+C(x+5,y-10,4,'#5b9a45')).join('')],
+ramen:['#c9b6e0',()=>C(107,109,82,'#0002')+C(100,100,82,'#2b2f55')+C(100,100,70,'#e3a14a')+[0,1,2,3,4].map(i=>`<path d="M48 ${88+i*11}q26-16 52 0t52 0" fill="none" stroke="#fbe6a8" stroke-width="6"/>`).join('')+C(76,68,20,'#fff')+C(76,68,10,'#f39a2d')+C(130,72,22,'#b4654a')+C(130,72,12,'#e2a184')+R(122,112,32,36,'#23402f',3)],
+pastry:['#4f9bb8',()=>plate()+[[74,76],[128,86],[92,132]].map(([x,y])=>C(x,y,30,'#c9812f')+C(x,y,23,'#ffd257')+C(x-6,y-5,7,'#8f4a1c')+C(x+8,y+5,5,'#a65a22')+C(x+3,y-12,4,'#8f4a1c')).join('')],
+koshary:['#f0b63f',()=>C(107,109,82,'#0002')+C(100,100,82,'#b8573c')+C(100,100,70,'#e9d2a0')+ring(16,48,8,'#7b4a2a')+ring(10,28,8,'#f3dfb0')+C(100,100,24,'#cf3b2a')+ring(7,14,5,'#6e3517')],
+soup:['#b9c7a0',()=>plate('#efe6d6')+C(100,100,56,'#9c9a78')+C(100,100,48,'#b0ab84')+R(70,96,36,9,'#8a8562',4,'rotate(-14 88 100)')]};
+const art=k=>{const a=ART[k]||ART.soup;return`<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Drawing in place of a photo">${R(0,0,200,200,a[0])}${a[1]()}</svg>`};
+const duo=p=>`<div class="duo">${p.pics.length?p.pics.map(x=>x.startsWith('data:')?`<img src="${esc(x)}" alt="Photo from ${esc(p.name)}">`:art(x)).join(''):`<div style="display:grid;place-content:center" class="mut">No photo</div>`}</div>`;
+
+/* ---------- sample: the first is Cami's own example, the rest are invented ---------- */
+const S=(id,name,city,date,score,note,...pics)=>({id,name,city,date,score,note,pics});
+const SAMPLE=[S('p1','Jack’s Wife Freda','New York','2026-12-28',6,'Great food. We got the steak and the limonada.','steak','limonada'),
+S('p2','The Corner Counter','New York','2026-12-14',3,'Cute place, sad soup.','soup'),
+S('p3','Eight Stools Ramen','Kyoto','2026-11-20',7,'Eight seats, one pot, perfect broth. I’d fly back for this.','ramen'),
+S('p4','Taquería La Esquina Rosa','Mexico City','2026-10-05',7,'Al pastor at midnight. Get five, not three.','tacos','limonada'),
+S('p5','Ferry House Breakfast','Istanbul','2026-04-18',6,'The table disappears under tiny plates. Go hungry.','breakfast'),
+S('p6','Koshary Corner','Cairo','2026-05-02',5,'Cheap, filling and gone in five minutes.','koshary'),
+S('p7','Pastelaria Azulejo','Lisbon','2025-06-11',6,'Still warm, extra cinnamon.','pastry')];
+
+/* ---------- state ---------- */
+const KEY='food-map-mockup-1';let posts=structuredClone(SAMPLE),st={v:'home',tab:'home',sort:'new',city:'',q:'',id:''},form=null,err='',undo=null;
+try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d))posts=d}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(posts));return true}catch{return false}};
+const at=p=>CITIES[norm(p.city)],n=(x,w,ws=w+'s')=>x+' '+(x===1?w:ws),get=id=>posts.find(p=>p.id===id);
+const when=d=>new Date(+d.slice(0,4),+d.slice(5,7)-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
+const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const byDate=(a,b)=>b.date.localeCompare(a.date),byBest=(a,b)=>b.score-a.score||byDate(a,b);
+const rate=p=>`<span class="rate" aria-label="${p.score} out of 7">${p.score}<small>/7</small></span>`,bar=p=>`<div class="bar" aria-hidden="true">${[1,2,3,4,5,6,7].map(i=>`<i class="${i<=p.score?'on':''}"></i>`).join('')}</div>`;
+const shown=()=>{const q=norm(st.q);return posts.filter(p=>(!st.city||p.city===st.city)&&(!q||[p.name,p.city,at(p)?.country,p.note].some(x=>norm(x).includes(q)))).sort(st.sort==='best'?byBest:byDate)};
+
+/* ---------- screens ---------- */
+const card=p=>`<button class="post" data-open="${esc(p.id)}">${duo(p)}<div class="txt"><div><h2>${esc(p.name)}</h2><span class="mut">${esc(p.city)}, ${when(p.date)}</span></div>${rate(p)}${bar(p)}<p>${esc(p.note)}</p></div></button>`;
+const row=p=>`<button class="row" data-open="${esc(p.id)}">${duo(p)}<span><h3>${esc(p.name)}</h3><span class="mut">${esc(p.city)}, ${when(p.date)}</span></span>${rate(p)}</button>`;
+const list=()=>{const ps=shown();return ps.length?ps.map(card).join(''):`<div class="box"><h2>Nothing here yet</h2><p class="mut">Try another restaurant, city or dish.</p></div>`};
+const V={
+home:()=>{const spots=new Set(posts.map(p=>norm(p.name)+'|'+norm(p.city))).size,cs=new Set(posts.map(p=>p.city)).size,ks=new Set(posts.map(p=>at(p)?.country)).size,
+  avg=posts.reduce((a,p)=>a+p.score,0)/(posts.length||1),count=[0,1,2,3,4,5,6,7].map(i=>posts.filter(p=>p.score===i).length),max=Math.max(1,...count);
+  return`<h1>Restaurant recommendations</h1><div class="stats">${[[spots,spots===1?'restaurant':'restaurants'],[cs,cs===1?'city':'cities'],[ks,ks===1?'country':'countries']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+  ${posts.length?`<section class="sum"><div><b>${avg.toFixed(1)}<small> out of 7</small></b>my average rating</div><div class="dist" role="img" aria-label="Reviews by rating: ${count.map((c,i)=>i+' out of 7, '+c).join('; ')}">${count.map((c,i)=>`<div><span>${c||''}</span><i style="height:${c?c/max*64:2}px"></i><b>${i}</b></div>`).join('')}</div><p>${n(posts.length,'review')} by rating, from 0 to 7</p></section>
+  <div class="box"><h2>My favorites</h2>${[...posts].sort(byBest).slice(0,3).map(row).join('')}</div><h2 style="margin:22px auto 10px">Latest review</h2>${card([...posts].sort(byDate)[0])}`:'<div class="box"><h2>No reviews yet</h2><p class="mut">Post the first one after your next meal.</p></div>'}
+  <p class="note">Mockup. The Jack’s Wife Freda review is from your message, with a made-up date. The other restaurants and reviews are invented, and drawings stand in for photos. Changes stay in this browser.</p><button class="back" data-a="reset">Reset the sample</button>`},
+feed:()=>{const cs=[...new Set([...posts].sort(byDate).map(p=>p.city))];
+  return`<h1>Reviews</h1>
+  <label class="search" for="q"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg><input id="q" aria-label="Search" placeholder="Restaurant, city or dish" autocomplete="off" value="${esc(st.q)}"><button class="x" data-a="clear" aria-label="Clear search" ${st.q?'':'hidden'}>×</button></label>
+  <div class="chips"><button data-sort="new" aria-pressed="${st.sort==='new'}">Newest</button><button data-sort="best" aria-pressed="${st.sort==='best'}">Best first</button>${cs.map(c=>`<button data-city="${esc(c)}" aria-pressed="${st.city===c}">${esc(c)}</button>`).join('')}</div>
+  <div id="list">${list()}</div>`},
+post:()=>{const p=get(st.id),more=posts.filter(x=>x!==p&&x.city===p.city).sort(byBest);
+  return`<div><button class="back" data-a="home">All reviews</button></div><article class="post">${duo(p)}<div class="txt"><div><h1>${esc(p.name)}</h1><span class="mut">${esc(p.city)}, ${esc(at(p)?.country)}, ${when(p.date)}</span></div>${rate(p)}${bar(p)}<p>${esc(p.note)}</p></div></article>
+  ${more.length?`<div class="box"><h2>More in ${esc(p.city)}</h2>${more.map(row).join('')}</div>`:''}
+  <div class="box"><h2>Traveling to ${esc(p.city)}?</h2><p class="mut" style="margin:4px 0 12px">In the real app, this opens the city’s page with what to do, see and buy.</p><a class="btn" href="${TRAVELS}">Open Cami’s Travels</a></div>
+  <div class="acts"><button class="btn" data-a="edit">Edit review</button><button class="btn" data-a="del">Delete</button></div>`},
+form:()=>`<div class="head"><h1>${form.id?'Edit review':'New review'}</h1><button class="back" data-a="cancel">Cancel</button></div><form id="f" class="box" style="margin-top:14px" novalidate>
+  <div class="slots"><div class="duo">${form.pics.map((x,i)=>`<div class="pic">${x.startsWith('data:')?`<img src="${esc(x)}" alt="Photo ${i+1}">`:art(x)}<button type="button" data-a="rmpic" data-i="${i}" aria-label="Remove photo ${i+1}">×</button></div>`).join('')}${form.pics.length<2?`<label class="slot" for="pics"><span>${form.pics.length?'Add a second photo':'Add 1 or 2 photos'}</span><span class="mut">${form.pics.length?'Optional':'They join into one picture'}</span><input id="pics" type="file" accept="image/*" multiple></label>`:''}</div></div>
+  ${form.pics.length>1?'<button type="button" class="back" data-a="swap">Swap sides</button>':''}
+  <label for="name">Restaurant</label><input id="name" data-f="name" value="${esc(form.name)}" autocomplete="off" placeholder="Jack’s Wife Freda">
+  <label for="city">City</label><input id="city" data-f="city" list="cl" value="${esc(form.city)}" autocomplete="off" placeholder="New York"><datalist id="cl">${Object.values(CITIES).map(c=>`<option value="${esc(c.city)}">${esc(c.country)}</option>`).join('')}</datalist>
+  <fieldset><legend>Rating, 0 to 7</legend><div class="nums">${[0,1,2,3,4,5,6,7].map(i=>`<label class="${form.score===i?'on':''}"><input type="radio" name="score" value="${i}" aria-label="${i} out of 7" ${form.score===i?'checked':''}><span>${i}</span></label>`).join('')}</div></fieldset>
+  <label for="note">What did you get? <span class="mut">Optional</span></label><textarea id="note" rows="2" maxlength="200" data-f="note" placeholder="Great food. We got the steak and the limonada.">${esc(form.note)}</textarea>
+  <p class="err" role="alert">${esc(err)}</p><button class="btn go">${form.id?'Save':'Post'}</button></form>`};
+function render(keep){const f=$('feed'),y=f.scrollTop;f.innerHTML=V[st.v]();f.scrollTop=keep?y:0;$('main').className=st.tab==='map'?'map':'';$('add').hidden=st.v==='form';
+  document.querySelectorAll('[data-tab]').forEach(b=>b.dataset.tab===st.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));sheet();pins()}
+const sheet=()=>{const ps=posts.filter(p=>p.city===st.city).sort(byBest),s=$('sheet');s.hidden=!ps.length||st.tab!=='map';s.innerHTML=ps.length?`<div class="head"><h2 style="align-self:center">${esc(st.city)}</h2><button class="x" data-a="allcities" aria-label="Close">×</button></div>${ps.map(row).join('')}`:''};
+const show=(v,o={})=>{Object.assign(st,{v,tab:v==='home'?'home':'feed'},o);err='';render()};
+
+/* ---------- map ---------- */
+const css=v=>{const e=document.createElement('i');e.style.color=`var(${v})`;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c};
+const map=L.map('map',{zoomControl:false,minZoom:.5,maxZoom:7,zoomSnap:.25,maxBounds:[[-75,-200],[86,200]],attributionControl:false}).setView([25,10],1);
+if(innerWidth>=860)L.control.zoom({position:'bottomright'}).addTo(map);
+const geo=topojson.feature(WORLD,WORLD.objects.countries);
+geo.features.forEach(f=>(f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates).forEach(p=>p.forEach(q=>{let k=0,hit=false;
+  for(let i=1;i<q.length;i++){const d=q[i][0]+k-q[i-1][0];if(d>180){k-=360;hit=true}else if(d<-180){k+=360;hit=true}q[i][0]+=k}
+  if(hit&&q.reduce((a,c)=>a+c[0],0)<0)q.forEach(c=>c[0]+=360)})));
+const land=L.geoJSON(geo,{renderer:L.canvas({padding:.4}),interactive:false}).addTo(map),layer=L.layerGroup().addTo(map);
+const paint=()=>land.setStyle({fillColor:css('--land'),fillOpacity:1,color:css('--edge'),weight:1});
+const fit=(ps,z=5)=>ps.length&&map.fitBounds(L.latLngBounds(ps.map(p=>[at(p).lat,at(p).lng])),{padding:[50,70],maxZoom:z,animate:false});
+/* one label per city; cities too close on screen share one until you zoom in */
+function pins(){layer.clearLayers();const gs=[],px=p=>map.project([at(p).lat,at(p).lng]);
+  shownForMap().forEach(p=>{const g=gs.find(g=>g[0].city===p.city)||gs.find(g=>{const d=px(g[0]).subtract(px(p));return Math.abs(d.x)<74&&Math.abs(d.y)<34});g?g.push(p):gs.push([p])});
+  gs.forEach(g=>{const cs=[...new Set(g.map(p=>p.city))],one=g.length===1,t=one?g[0].score+'/7':n(g.length,'place');
+    const m=L.marker([at(g[0]).lat,at(g[0]).lng],{riseOnHover:true,icon:L.divIcon({className:'pill '+(st.city&&cs.includes(st.city)?'on':''),html:`<b>${t}</b>`,iconSize:null})}).addTo(layer);
+    m.getElement().setAttribute('aria-label',cs.join(', ')+': '+t);
+    m.on('click keypress',e=>{if(e.type!=='click'&&e.originalEvent.key!=='Enter')return;if(cs.length>1)return fit(g,7);st.city=cs[0];if(st.v!=='form'){st.v='feed';if(innerWidth>=860)st.tab='feed'}st.q='';render()})})}
+const shownForMap=()=>posts.filter(at).sort(byDate);
+map.on('zoomend',pins);
+
+/* ---------- actions ---------- */
+let timer;const toast=(m,b)=>{undo=b||null;$('toast').innerHTML=`<span style="line-height:44px">${esc(m)}</span>${b?'<button data-a="undo">Undo</button>':''}`;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,6000)};
+const A={
+new(){form={name:'',city:st.city,score:null,note:'',pics:[]};show('form')},edit(){form=structuredClone(get(st.id));show('form')},
+cancel(){const id=form.id;form=null;id?show('post',{id}):show('feed')},home(){show('feed')},clear(){st.q='';render();$('q').focus()},allcities(){st.city='';render()},
+rmpic(i){form.pics.splice(i,1);render(true)},swap(){form.pics.reverse();render(true)},
+del(){const old=[...posts],id=st.id,name=get(id).name;posts=posts.filter(p=>p.id!==id);if(!posts.some(p=>p.city===st.city))st.city='';save();show('feed');toast(name+' deleted',()=>{posts=old;save();show('post',{id})})},
+undo(){const u=undo;$('toast').hidden=true;u&&u()},
+reset(){const old=posts;posts=structuredClone(SAMPLE);save();show('home',{city:'',q:''});toast('Sample restored',()=>{posts=old;save();show('feed')})}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.open){if(st.v!=='form')show('post',{id:d.open})}
+  else if(d.sort){st.sort=d.sort;render(true)}else if(d.city){st.city=st.city===d.city?'':d.city;render(true)}
+  else if(d.tab){if(st.v==='form'&&d.tab!=='map')return;st.tab=d.tab;if(d.tab!=='map')st.v=d.tab;render();if(d.tab==='map'){map.invalidateSize();fit(st.city?posts.filter(p=>p.city===st.city):shownForMap(),4)}}
+  else if(d.a)A[d.a](d.i)});
+$('feed').addEventListener('input',e=>{const t=e.target;if(t.id==='q'){st.q=t.value;document.querySelector('[data-a=clear]').hidden=!st.q;$('list').innerHTML=list()}
+  else if(t.name==='score'){form.score=+t.value;document.querySelectorAll('.nums label').forEach((l,i)=>l.className=i===form.score?'on':'')}else if(t.dataset.f)form[t.dataset.f]=t.value});
+$('feed').addEventListener('change',async e=>{if(e.target.id!=='pics')return;const f=form;err='';
+  for(const file of e.target.files){if(f.pics.length>=2){err='Two photos is the maximum, so I kept the first two.';break}
+    try{const im=await createImageBitmap(file),k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);f.pics.push(c.toDataURL('image/jpeg',.78))}catch{err='One photo could not be opened. Try a JPG or PNG.'}}
+  if(form===f)render(true)});
+document.addEventListener('submit',e=>{e.preventDefault();const f=form,c=CITIES[norm(f.city)];
+  err=!f.name.trim()?'Add the restaurant.':!f.city.trim()?'Add the city.':!c?'Pick a city from the list. The real app will find any place.':f.score==null?'Tap a rating from 0 to 7.':'';
+  if(err){render(true);document.querySelector('.err').scrollIntoView({block:'nearest'});return}
+  f.name=f.name.trim();f.city=c.city;f.note=f.note.trim();if(f.id)posts=posts.map(p=>p.id===f.id?f:p);else{f.id='p'+Date.now();f.date=today();posts.push(f)}
+  const ok=save();form=null;show('feed',{city:'',q:'',sort:'new'});toast(ok?'Review saved':'Saved until you close this page')});
+
+const start=h=>{if(h?.st&&(h.st.v!=='post'||get(h.st.id))&&(h.st.v!=='form'||h.form)){st=h.st;form=h.form}paint();render();fit(shownForMap(),4)};
+new MutationObserver(paint).observe(document.documentElement,{attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',paint);
+const ro=new ResizeObserver(()=>map.invalidateSize());ro.observe($('map'));
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({st,form}));hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
