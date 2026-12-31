@@ -4,7 +4,7 @@ Quick restaurant reviews with photos, rated from 0 to 7, on a map of everywhere 
 
 **Live app:** https://restaurant-recommendations-three.vercel.app
 
-**Status:** the skeleton is online and ready for the first real content. The name is provisional.
+**Status:** online with its first real review. The name is provisional.
 
 ## How the code is organized
 
@@ -36,29 +36,29 @@ A restaurant does not need to belong to a trip, so places near home count too.
 
 ## Screens
 
-- **Home:** number of restaurants, cities and countries, the average rating, how many reviews got each score, the 3 favorites and the latest review.
-- **Reviews:** a feed with big photos, sorted by newest or best and filtered by city. Search by restaurant, city or dish.
+- **Home:** the average rating, how many reviews got each score, number of restaurants, cities and countries, the 3 favorites and the latest review.
+- **Discover:** a search bar with a switch between a photo feed and a map. Search by restaurant, city or dish, sort by newest or best rated, and filter by city. The same search and filters work in both views.
+  - **Photos:** big photos with the rating on each one.
+  - **Map:** a round pin with the rating for each restaurant, or the number of places when they are close together, and a strip of cards to swipe through.
 - **Review:** the photos, rating and note, plus other restaurants in the same city.
-- **Map:** pins show the rating, or the number of places when there are several.
 - **Post or edit a review:** for the owner only.
 
 ## Colors
 
-Citrus orange with natural neutrals, plus chocolate and cream. The app has a light and a dark version.
+Strong orange and sand, plus chocolate and white. The app has a light and a dark version.
 
 | Color | Light | Used for |
 |---|---|---|
-| Citrus orange | `#ff7a1a` | Main buttons, map pins and rating bars |
-| Dark orange | `#b04408` | Rating numbers and other orange text, so they are easy to read |
-| Sand | `#f2dfc0` | Background |
-| Cream | `#fffaf0` | Cards and land on the map |
-| Chocolate | `#3d2115` | Text and the ratings summary |
+| Energy orange | `#ff6000` | Main buttons, active tab, map pins and ratings |
+| Sand | `#f5e6cc` | Secondary buttons, form fields and the map's sea |
+| White | `#ffffff` | Background and cards |
+| Chocolate | `#3d2115` | Text, the search bar and the ratings summary |
 
 ## First version: the skeleton
 
 The first version is the complete working app with the real content still to come. It includes:
 
-- Home, reviews, single review, map, search and the form to post or edit a review.
+- Home, Discover, single review and the form to post or edit a review.
 - The owner login and the shared database.
 - The final colors, in light and dark versions.
 - Clear empty screens where there is no content yet. No invented content goes online.
@@ -124,7 +124,7 @@ The database setup for both apps is in the [Cami's Travels repository](https://g
 - [x] Create the owner login
 - [x] Turn off new sign-ups in Supabase
 - [x] Build the skeleton of this app using the same data
-- [ ] Load the first real review as a test
+- [x] Load the first real review as a test
 - [x] Publish on Vercel
 - [ ] Test on a phone
 - [ ] Add the other reviews little by little
