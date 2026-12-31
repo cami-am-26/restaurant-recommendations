@@ -17,11 +17,11 @@ const shown = () => { const q = norm(st.q); return posts.filter(p => (!st.city |
 
 /* ---------- screens ---------- */
 const icon = { back: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>' };
-const duo = (p, small) => `<div class="duo">${p.pics.length ? p.pics.map((x, i) => `<img src="${esc(small ? thumbUrl(x) : photoUrl(x.path))}" alt="${small ? '' : esc(x.alt || `${p.name}, photo ${i + 1}`)}" loading="lazy">`).join('') : '<div class="none">No photo</div>'}</div>`;
+const duo = (p, small) => `<div class="duo">${p.pics.length ? p.pics.map((x, i) => `<img src="${esc(small ? thumbUrl(x) : photoUrl(x.path))}" alt="${small ? '' : esc(x.alt || `${p.name}, photo ${i + 1}`)}" loading="lazy">`).join('') : `<div class="none"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2 0-3-2-3-5.5S15.5 3 17 3z"/></svg></div>`}</div>`;
 const rate = p => `<span class="rate" aria-label="${p.score} out of 7">${p.score}<small>/7</small></span>`;
 const bar = p => `<div class="bar" aria-hidden="true">${[1, 2, 3, 4, 5, 6, 7].map(i => `<i class="${i <= p.score ? 'on' : ''}"></i>`).join('')}</div>`;
 const badge = p => `<span class="badge" aria-label="${p.score} out of 7"><b>${p.score}</b><small>/7</small></span>`;
-const card = p => `<button class="post" data-open="${p.id}">${duo(p)}<span class="txt"><span><h2>${esc(p.name)}</h2><span class="mut">${esc(p.city)}, ${when(p.date)}</span></span>${badge(p)}${p.note ? `<span class="say">${esc(p.note)}</span>` : ''}</span></button>`;
+const card = p => `<button class="post ${p.pics.length ? '' : 'plain'}" data-open="${p.id}">${p.pics.length ? duo(p) : ''}<span class="txt"><span><h2>${esc(p.name)}</h2><span class="mut">${esc(p.city)}, ${when(p.date)}</span></span>${badge(p)}${p.note ? `<span class="say">${esc(p.note)}</span>` : ''}</span></button>`;
 const row = p => `<button class="row" data-open="${p.id}">${duo(p, true)}<span><h3>${esc(p.name)}</h3><span class="mut">${esc(p.city)}, ${when(p.date)}</span></span>${badge(p)}</button>`;
 const none = '<div class="box"><h2>The first review is on its way</h2><p class="mut">Soon you’ll find restaurants, photos and ratings here.</p></div>';
 const list = () => { const ps = shown(); return ps.length ? ps.map(card).join('') : posts.length ? '<div class="box"><h2>Nothing here yet</h2><p class="mut">Try another restaurant, city or dish.</p></div>' : none; };
@@ -32,7 +32,7 @@ const V = {
     <div class="cols">${posts.length ? `${posts.length > 1 ? `<section><h2>My favorites</h2>${[...posts].sort(byBest).slice(0, 3).map(row).join('')}</section>` : ''}<section><h2>Latest review</h2>${card([...posts].sort(byDate)[0])}</section>` : none}${ownerBox(tables)}</div>`; },
   feed: () => `<h1 class="sr">Discover</h1><div id="list">${list()}</div>`,
   post: () => { const p = get(st.id), more = posts.filter(x => x !== p && x.cityId === p.cityId).sort(byBest), tp = travelPlaces.get(p.cityId);
-    return `<article class="full">${duo(p)}<button class="round" data-a="reviews" aria-label="Back to Discover">${icon.back}</button><div class="txt"><div><h1>${esc(p.name)}</h1><span class="mut">${esc(p.city)}, ${esc(p.country)}, ${when(p.date)}</span></div>${rate(p)}${bar(p)}${p.note ? `<p>${esc(p.note)}</p>` : ''}</div></article>
+    return `<article class="full ${p.pics.length ? '' : 'plain'}">${p.pics.length ? duo(p) : ''}<button class="round" data-a="reviews" aria-label="Back to Discover">${icon.back}</button><div class="txt"><div><h1>${esc(p.name)}</h1><span class="mut">${esc(p.city)}, ${esc(p.country)}, ${when(p.date)}</span></div>${rate(p)}${bar(p)}${p.note ? `<p>${esc(p.note)}</p>` : ''}</div></article>
     <div class="acts">${/^https:\/\//.test(p.maps) ? `<a class="btn" href="${esc(p.maps)}" target="_blank" rel="noopener">Open in Google Maps</a>` : ''}<button class="btn" data-a="onmap">See on the map</button></div>
     ${more.length ? `<div class="box"><h2>More in ${esc(p.city)}</h2>${more.map(row).join('')}</div>` : ''}
     ${CONFIG.travelsUrl && tp ? `<div class="box"><h2>Traveling to ${esc(p.city)}?</h2><p class="mut" style="margin:4px 0 12px">See what to do, see and buy there.</p><a class="btn" href="${esc(CONFIG.travelsUrl)}#/place/${tp}">Open Cami’s Travels</a></div>` : ''}
