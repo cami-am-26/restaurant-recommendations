@@ -26,6 +26,18 @@ A restaurant does not need to belong to a trip, so places near home count too.
 - **Map:** pins show the rating, or the number of places when there are several.
 - **Post or edit a review:** for the owner only.
 
+## Colors
+
+Citrus orange with natural neutrals, plus chocolate and cream. The app has a light and a dark version.
+
+| Color | Light | Used for |
+|---|---|---|
+| Citrus orange | `#ff7a1a` | Main buttons, map pins and rating bars |
+| Dark orange | `#b04408` | Rating numbers and other orange text, so they are easy to read |
+| Sand | `#f2dfc0` | Background |
+| Cream | `#fffaf0` | Cards and land on the map |
+| Chocolate | `#3d2115` | Text and the ratings summary |
+
 ## What a review stores
 
 | Item | Details |
