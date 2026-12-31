@@ -4,6 +4,10 @@ Quick restaurant reviews with photos, rated from 0 to 7, on a map of everywhere 
 
 **Status:** there is a clickable mockup. The real app is not built yet, and the name is provisional.
 
+## Try the mockup
+
+Download this repository and open [`mockup/index.html`](mockup/index.html) in a browser. Apart from Jack's Wife Freda, the sample reviews are invented, drawings stand in for photos, and anything you add stays in your browser.
+
 ## What it does
 
 Cami can post a short review from a phone right after a meal: a photo or two, a rating and one line. For example:
@@ -60,7 +64,7 @@ Everything should run on free plans.
 
 - [x] Create the mockup
 - [x] Create the repository
-- [ ] Add the mockup to this repository
+- [x] Add the mockup to this repository
 - [ ] Plan the shared data and permissions for both apps, and approve them before creating anything in Supabase
 - [ ] Build Cami's Travels first
 - [ ] Build this app using the same data
