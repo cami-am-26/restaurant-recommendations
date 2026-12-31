@@ -2,7 +2,7 @@
 
 Quick restaurant reviews with photos, rated from 0 to 7, on a map of everywhere Cami has eaten.
 
-**Status:** design and colors are defined, and the name is provisional. Next comes the skeleton of the app: first the database in Supabase, then the site on Vercel.
+**Status:** design and colors are defined, and the name is provisional. Next comes the skeleton of the app: the database is ready in Supabase, and the site on Vercel comes after.
 
 ## Try the mockup
 
@@ -92,6 +92,8 @@ Everything should run on free plans.
 | Vercel | Putting the app online |
 | OpenStreetMap | Map data and restaurant search |
 
+The database setup for both apps is in the [Cami's Travels repository](https://github.com/cami-am-26/Camis-Travels), so there is only one copy.
+
 ## Connection with Cami's Travels
 
 [Cami's Travels](https://github.com/cami-am-26/Camis-Travels) is a separate app with its own link. Both apps will share one Supabase project, with one owner login and one photo storage limit. A review could link to its city page in Cami's Travels, and that page could show the restaurants reviewed there.
@@ -101,8 +103,9 @@ Everything should run on free plans.
 - [x] Create the mockup
 - [x] Create the repository
 - [x] Add the mockup to this repository
-- [ ] Plan the shared data and permissions for both apps, and approve them before creating anything in Supabase
-- [ ] Create the database, permissions and login in Supabase
+- [x] Plan and approve the shared data and permissions for both apps
+- [x] Create the database, permissions and photo space in Supabase
+- [ ] Create the owner login and turn off sign-ups
 - [ ] Build the skeleton of this app using the same data
 - [ ] Load the first real review as a test
 - [ ] Publish on Vercel and test on a phone
