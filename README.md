@@ -2,7 +2,7 @@
 
 Quick restaurant reviews with photos, rated from 0 to 7, on a map of everywhere Cami has eaten.
 
-**Status:** there is a clickable mockup. The real app is not built yet, and the name is provisional.
+**Status:** design and colors are defined, and the name is provisional. Next comes the skeleton of the app: first the database in Supabase, then the site on Vercel.
 
 ## Try the mockup
 
@@ -38,15 +38,26 @@ Citrus orange with natural neutrals, plus chocolate and cream. The app has a lig
 | Cream | `#fffaf0` | Cards and land on the map |
 | Chocolate | `#3d2115` | Text and the ratings summary |
 
+## First version: the skeleton
+
+The first version is the complete working app with the real content still to come. It includes:
+
+- Home, reviews, single review, map, search and the form to post or edit a review.
+- The owner login and the shared database.
+- The final colors, in light and dark versions.
+- Clear empty screens where there is no content yet. No invented content goes online.
+
+One real example is loaded first, to check that everything works before adding more.
+
 ## What a review stores
 
 | Item | Details |
 |---|---|
-| Restaurant | Name, city, country and map location |
+| Restaurant | Name, city, country, map location and an optional Google Maps link |
 | Rating | A whole number from 0 to 7 |
 | Photos | Up to 2, joined side by side into one picture |
 | Note | Optional, up to 200 characters |
-| Date | Filled in automatically; shown as month and year |
+| Date | Month and year; starts as the current month and can be changed for older meals |
 
 ## Rules
 
@@ -55,7 +66,20 @@ Citrus orange with natural neutrals, plus chocolate and cream. The app has a lig
 - Restaurant, city and rating are required.
 - The two photos can swap sides.
 - Photos are made smaller when uploaded, and their location data is removed.
+- Faces are blurred before uploading when Cami asks for it. House numbers and exact addresses of places to stay are left out unless Cami wants them shown.
+- Personal photos and content live in the app's database, never in this repository.
 - Restaurant search will use OpenStreetMap data. If a place is missing, the owner can type its name and drop the pin.
+
+## How content gets added
+
+1. Cami sends the notes and photos in the Claude project, in Spanish or English and in any order.
+2. Claude decides which app it belongs to, puts it in order and writes it in English.
+3. If something is missing or unclear, Claude asks. Nothing is made up.
+4. Cami checks it, and then Claude uploads it to the app.
+
+**What to send for a review:** the restaurant and city (a Google Maps link helps), month and year, a rating from 0 to 7, one or two lines and up to 2 photos.
+
+Cami can also add content directly in the app after logging in.
 
 ## Planned tools
 
@@ -78,7 +102,8 @@ Everything should run on free plans.
 - [x] Create the repository
 - [x] Add the mockup to this repository
 - [ ] Plan the shared data and permissions for both apps, and approve them before creating anything in Supabase
-- [ ] Build Cami's Travels first
-- [ ] Build this app using the same data
+- [ ] Create the database, permissions and login in Supabase
+- [ ] Build the skeleton of this app using the same data
+- [ ] Load the first real review as a test
 - [ ] Publish on Vercel and test on a phone
-- [ ] Add the real reviews
+- [ ] Add the other reviews little by little
