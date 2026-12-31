@@ -2,7 +2,9 @@
 
 Quick restaurant reviews with photos, rated from 0 to 7, on a map of everywhere Cami has eaten.
 
-**Status:** design and colors are defined, and the name is provisional. Next comes the skeleton of the app: the database is ready in Supabase and the skeleton is built. The site on Vercel comes next.
+**Live app:** https://restaurant-recommendations-three.vercel.app
+
+**Status:** the skeleton is online and ready for the first real content. The name is provisional.
 
 ## How the code is organized
 
@@ -123,5 +125,6 @@ The database setup for both apps is in the [Cami's Travels repository](https://g
 - [x] Turn off new sign-ups in Supabase
 - [x] Build the skeleton of this app using the same data
 - [ ] Load the first real review as a test
-- [ ] Publish on Vercel and test on a phone
+- [x] Publish on Vercel
+- [ ] Test on a phone
 - [ ] Add the other reviews little by little

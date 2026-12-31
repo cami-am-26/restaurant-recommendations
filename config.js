@@ -2,7 +2,7 @@
 const CONFIG = {
   url: 'https://nysgasoocjkgvzzrsede.supabase.co',
   key: 'sb_publishable_uLIOlNBxGVzxVjInqwiJzg_Iklg9SLk',
-  /* Links between the two apps. They stay hidden until each address exists. */
-  travelsUrl: '',
-  foodUrl: '',
+  /* Links between the two apps. */
+  travelsUrl: 'https://camis-travels.vercel.app/',
+  foodUrl: 'https://restaurant-recommendations-three.vercel.app/',
 };

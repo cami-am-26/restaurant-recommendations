@@ -101,7 +101,9 @@ async function findPlaces(q) {
   const r = await fetch('https://nominatim.openstreetmap.org/search?' + new URLSearchParams({ q, format: 'jsonv2', limit: 5, addressdetails: 1, 'accept-language': 'en' }));
   if (!r.ok) throw new Error('The map search isn’t answering. Try again in a moment.');
   return (await r.json()).map(x => { const a = x.address || {};
-    return { label: x.display_name, name: x.name, city: a.city || a.town || a.village || a.municipality || a.county || x.name, country: a.country || '', lat: +(+x.lat).toFixed(5), lng: +(+x.lon).toFixed(5) }; });
+    const city = a.city || a.town || a.village || a.municipality || a.county || x.name;
+    /* a small place, such as a hamlet, keeps its own name instead of its municipality's */
+    return { label: x.display_name, name: x.name, city, place: ['place', 'boundary'].includes(x.category) && x.name || city, country: a.country || '', lat: +(+x.lat).toFixed(5), lng: +(+x.lon).toFixed(5) }; });
 }
 
 /* ---------- map: our colors from far away, OpenStreetMap streets up close ---------- */
