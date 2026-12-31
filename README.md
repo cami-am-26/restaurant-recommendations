@@ -120,7 +120,7 @@ The database setup for both apps is in the [Cami's Travels repository](https://g
 - [x] Plan and approve the shared data and permissions for both apps
 - [x] Create the database, permissions and photo space in Supabase
 - [x] Create the owner login
-- [ ] Turn off new sign-ups in Supabase
+- [x] Turn off new sign-ups in Supabase
 - [x] Build the skeleton of this app using the same data
 - [ ] Load the first real review as a test
 - [ ] Publish on Vercel and test on a phone
