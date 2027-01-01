@@ -80,6 +80,7 @@ One real example is loaded first, to check that everything works before adding m
 - Only the owner can post, edit or delete, after logging in.
 - Anyone with the link can view and search without an account.
 - Restaurant, city and rating are required.
+- Ratings go from 0 to 7 in half points, such as 4.5.
 - The two photos can swap sides.
 - Photos are made smaller when uploaded, and their location data is removed.
 - Faces are blurred before uploading when Cami asks for it. House numbers and exact addresses of places to stay are left out unless Cami wants them shown.
@@ -93,7 +94,7 @@ One real example is loaded first, to check that everything works before adding m
 3. If something is missing or unclear, Claude asks. Nothing is made up.
 4. Cami checks it, and then Claude uploads it to the app.
 
-**What to send for a review:** the restaurant and city (a Google Maps link helps), month and year, a rating from 0 to 7, one or two lines and up to 2 photos.
+**What to send for a review:** the restaurant and city (a Google Maps link helps), month and year, a rating from 0 to 7 (half points are fine), one or two lines and up to 2 photos.
 
 Cami can also add content directly in the app after logging in.
 
